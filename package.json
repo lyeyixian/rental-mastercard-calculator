@@ -8,6 +8,7 @@
     "pnpm": ">=11"
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc",
     "start": "ts-node src/fetch/main.ts",
     "notify": "ts-node src/notify/main.ts",

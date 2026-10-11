@@ -46,6 +46,30 @@ pnpm test
 
 On a successful run, the script prints the Transaction Date, the Mastercard FX Rate, and the Transfer Amount, and (on macOS) puts the Transfer Amount on the clipboard ready to paste into DBS.
 
+## Running in a container
+
+The same two scripts also ship as a container image, which is how the server will run them ([ADR-0011](./docs/adr/0011-container-image-state-outside-repo.md)). The image is built on the Playwright image, so it needs no local Node, pnpm or Chromium.
+
+```bash
+docker compose build fetch
+
+# One fetch, then exit. Chromium draws to a virtual display inside the container.
+docker compose run --rm fetch
+
+# One notify, then exit.
+docker compose run --rm notify
+```
+
+Compose mounts `./local` at `/data` by default. Set `RENTAL_DATA` to use another directory. The container runs as `1000:1000`, so on a Mac pass your own ids to keep the state file writable:
+
+```bash
+RENTAL_DATA=/tmp/rental RENTAL_UID=$(id -u) RENTAL_GID=$(id -g) docker compose run --rm fetch
+```
+
+Outside the container, `RENTAL_LOCAL_DIR` points the scripts at a directory other than `local/`. Leave it unset for normal laptop runs.
+
+The Playwright tag in the `Dockerfile` must match the `playwright` version in `pnpm-lock.yaml`. Bump both together.
+
 ## Setting up Telegram
 
 The Telegram path delivers the autonomous reminder on the **Reminder Date**. To wire it up:
