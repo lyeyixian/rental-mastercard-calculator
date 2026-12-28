@@ -1,5 +1,7 @@
 # Keep state and secrets in-repo under `local/`
 
+> _Superseded for deployed runs by [ADR-0011](./0011-container-image-state-outside-repo.md). Deployed runs read state and secrets from a Docker volume mounted into the container. Laptop runs still use `local/` as described here._
+
 Per-machine state (`local/state.json`) and secrets (`local/.env`, holding Telegram bot token and chat ID) live inside the repo rather than under `~/`. The whole `local/` directory is gitignored at the directory level (not file-by-file); `local/.env.example` is committed as a setup template. This keeps everything related to the project in one place and makes the "private" convention visible to any future reader at a glance.
 
 ## Considered Options

@@ -1,0 +1,33 @@
+# One-shot jobs, not long-running services. Each run does its work and exits:
+#   docker compose run --rm fetch
+#   docker compose run --rm notify
+#
+# state.json and .env live in the rental-data volume (ADR-0011). README.md
+# shows how to copy .env into it.
+
+x-rental: &rental
+  build: .
+  image: rental-mastercard-calculator:local
+  init: true
+  environment:
+    # Date logic runs in local time. Match the server's timezone.
+    TZ: Asia/Kuala_Lumpur
+  volumes:
+    - rental-data:/data
+  profiles: [jobs]
+
+services:
+  fetch:
+    <<: *rental
+    # Chromium runs headed (ADR-0002), so it needs an X display. xvfb-run
+    # gives it a virtual one inside the container.
+    command: ["xvfb-run", "-a", "node", "dist/fetch/main.js"]
+
+  notify:
+    <<: *rental
+    command: ["node", "dist/notify/main.js"]
+
+volumes:
+  rental-data:
+    # A fixed name, so the volume does not change with the checkout's folder.
+    name: rental-data
