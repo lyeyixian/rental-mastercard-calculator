@@ -21,7 +21,9 @@ WORKDIR /app
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
-# State and secrets come from a mount here. See ADR-0011.
+# State and secrets come from a volume here (ADR-0011). Docker gives a new
+# volume the owner of this directory, so it must exist and belong to pwuser.
+RUN mkdir /data && chown pwuser:pwuser /data
 ENV RENTAL_LOCAL_DIR=/data \
     NODE_ENV=production
 USER pwuser

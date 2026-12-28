@@ -60,11 +60,19 @@ docker compose run --rm fetch
 docker compose run --rm notify
 ```
 
-Compose mounts `./local` at `/data` by default. Set `RENTAL_DATA` to use another directory. The container runs as `1000:1000`, so on a Mac pass your own ids to keep the state file writable:
+State and secrets live in a Docker volume named `rental-data`, mounted at `/data`. A new volume is empty, so copy `.env` into it once before the first notify:
 
 ```bash
-RENTAL_DATA=/tmp/rental RENTAL_UID=$(id -u) RENTAL_GID=$(id -g) docker compose run --rm fetch
+docker compose run --rm -T notify sh -c 'umask 077 && cat > /data/.env' < local/.env
 ```
+
+To keep the current month's state, copy `state.json` the same way:
+
+```bash
+docker compose run --rm -T notify sh -c 'cat > /data/state.json' < local/state.json
+```
+
+The volume stays when a container is removed. `docker volume rm rental-data` deletes it.
 
 Outside the container, `RENTAL_LOCAL_DIR` points the scripts at a directory other than `local/`. Leave it unset for normal laptop runs.
 

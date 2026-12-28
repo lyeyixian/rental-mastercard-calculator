@@ -2,25 +2,18 @@
 #   docker compose run --rm fetch
 #   docker compose run --rm notify
 #
-# RENTAL_DATA is the host directory holding state.json and .env. It defaults
-# to ./local so a laptop checkout works as is. On the server it points at
-# ~/srv/rental (ADR-0011).
+# state.json and .env live in the rental-data volume (ADR-0011). README.md
+# shows how to copy .env into it.
 
 x-rental: &rental
   build: .
   image: rental-mastercard-calculator:local
   init: true
-  # Run as the owner of the mounted directory so state.json stays writable.
-  # The server user is 1000:1000.
-  user: "${RENTAL_UID:-1000}:${RENTAL_GID:-1000}"
   environment:
     # Date logic runs in local time. Match the server's timezone.
     TZ: Asia/Kuala_Lumpur
-    # The user above has no home directory in the image, and Chromium needs a
-    # writable one for its profile.
-    HOME: /tmp
   volumes:
-    - ${RENTAL_DATA:-./local}:/data
+    - rental-data:/data
   profiles: [jobs]
 
 services:
@@ -33,3 +26,8 @@ services:
   notify:
     <<: *rental
     command: ["node", "dist/notify/main.js"]
+
+volumes:
+  rental-data:
+    # A fixed name, so the volume does not change with the checkout's folder.
+    name: rental-data
